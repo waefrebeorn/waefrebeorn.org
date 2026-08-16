@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>~ WaefreBeorn ~</title>
+    <style>
+        :root {
+            --bg: #0a0a0e;
+            --fg: #d0d0d8;
+            --gold: #b8962e;
+            --gold-dim: #7a6530;
+            --accent: #4a7aff;
+            --muted: #4a4a58;
+            --border: #18181e;
+            --card: #0e0e16;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+        body {
+            font-family: 'Georgia', 'Times New Roman', serif;
+            background: var(--bg);
+            color: var(--fg);
+            line-height: 1.7;
+            overflow-x: hidden;
+        }
+        .mono { font-family: 'SF Mono', 'JetBrains Mono', monospace; }
+
+        header {
+            position: fixed; top: 0; left: 0; right: 0;
+            padding: 1.2rem 2rem;
+            display: flex; justify-content: space-between; align-items: center;
+            background: rgba(10,10,14,0.95); backdrop-filter: blur(8px);
+            z-index: 100; border-bottom: 1px solid var(--border);
+        }
+        .seal { font-size: 1rem; letter-spacing: 0.15em; color: var(--gold); text-transform: uppercase; }
+        nav a {
+            color: var(--muted); text-decoration: none; font-size: 0.7rem;
+            margin-left: 2rem; text-transform: uppercase; letter-spacing: 0.1em;
+            transition: color 0.2s;
+        }
+        nav a:hover { color: var(--fg); }
+
+        section {
+            max-width: 780px; margin: 0 auto;
+            padding: 8rem 2rem 4rem;
+            min-height: 70vh;
+        }
+        section:first-of-type { padding-top: 10rem; }
+
+        /* Hero */
+        .emblem {
+            font-size: 2.5rem; margin-bottom: 1.5rem;
+            opacity: 0; animation: fadeIn 1s 0.3s forwards;
+        }
+        .hero-title {
+            font-size: clamp(1.8rem, 4vw, 2.8rem);
+            font-weight: 400; letter-spacing: 0.1em;
+            color: var(--gold); text-transform: uppercase;
+            margin-bottom: 1.5rem;
+            opacity: 0; animation: fadeIn 1s 0.5s forwards;
+        }
+        .motto {
+            font-size: 1rem; color: var(--muted);
+            font-style: italic; max-width: 500px; line-height: 1.8;
+            opacity: 0; animation: fadeIn 1s 0.7s forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Sections */
+        .sec-num {
+            font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.2em;
+            color: var(--gold-dim); margin-bottom: 1rem;
+        }
+        .sec-title {
+            font-size: 1.5rem; font-weight: 600; margin-bottom: 1.5rem;
+        }
+        .sec-body {
+            font-size: 0.95rem; color: var(--muted); line-height: 1.8;
+            max-width: 600px;
+        }
+        .sec-body strong { color: var(--fg); font-weight: 600; }
+        .sec-body em { color: var(--gold-dim); font-style: italic; }
+
+        /* Document viewer */
+        .doc-viewer {
+            margin: 2rem 0; border: 1px solid var(--border);
+            border-radius: 8px; overflow: hidden;
+        }
+        .doc-viewer .doc-header {
+            padding: 1rem 1.5rem; background: var(--card);
+            border-bottom: 1px solid var(--border);
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        .doc-viewer .doc-header .fid {
+            font-size: 0.65rem; color: var(--gold);
+            letter-spacing: 0.1em; text-transform: uppercase;
+        }
+        .doc-viewer .doc-header .filed {
+            font-size: 0.6rem; color: var(--muted);
+        }
+        .doc-viewer .doc-body {
+            padding: 1.5rem; max-height: 400px; overflow-y: auto;
+            font-size: 0.85rem; line-height: 1.8; color: var(--muted);
+        }
+        .doc-viewer .doc-body p { margin-bottom: 1rem; }
+        .doc-viewer .doc-body strong { color: var(--fg); }
+        .doc-viewer .doc-body em { color: var(--gold-dim); }
+
+        /* Filing list */
+        .filing-list { margin: 2rem 0; }
+        .filing-item {
+            display: flex; align-items: baseline; gap: 1rem;
+            padding: 1rem 0; border-bottom: 1px solid var(--border);
+            text-decoration: none; color: var(--fg);
+        }
+        .filing-item:last-child { border-bottom: none; }
+        .filing-item .fid {
+            font-size: 0.6rem; color: var(--gold);
+            letter-spacing: 0.1em; min-width: 50px;
+            padding-top: 0.2rem;
+        }
+        .filing-item .info .name {
+            font-size: 0.85rem; margin-bottom: 0.2rem;
+            border-bottom: 1px solid transparent;
+            transition: border-color 0.2s;
+        }
+        .filing-item:hover .info .name { border-bottom-color: var(--gold); }
+        .filing-item .info .desc { font-size: 0.7rem; color: var(--muted); }
+
+        /* Q&A */
+        .qa-item {
+            border: 1px solid var(--border); padding: 1.5rem;
+            margin-bottom: 1rem; background: var(--card); border-radius: 8px;
+        }
+        .qa-item h3 { font-size: 0.85rem; color: var(--gold); margin-bottom: 0.5rem; }
+        .qa-item p { font-size: 0.8rem; color: var(--muted); line-height: 1.6; }
+        .qa-item p em { color: var(--gold-dim); font-style: italic; }
+
+        /* Timeline */
+        .timeline { margin: 2rem 0; position: relative; padding-left: 2rem; }
+        .timeline::before {
+            content: ''; position: absolute; left: 0; top: 0; bottom: 0;
+            width: 2px; background: var(--border);
+        }
+        .timeline-item {
+            position: relative; padding-bottom: 2rem;
+        }
+        .timeline-item::before {
+            content: ''; position: absolute; left: -2rem; top: 0.3rem;
+            width: 8px; height: 8px; border-radius: 50%;
+            background: var(--gold); margin-left: -3px;
+        }
+        .timeline-item .date {
+            font-size: 0.6rem; color: var(--gold-dim);
+            letter-spacing: 0.1em; margin-bottom: 0.3rem;
+        }
+        .timeline-item .event {
+            font-size: 0.85rem; color: var(--fg);
+        }
+
+        /* Contact */
+        .contact {
+            border: 1px solid var(--border); padding: 2rem;
+            background: var(--card); border-radius: 8px;
+        }
+        .contact-row {
+            display: flex; justify-content: space-between; padding: 0.75rem 0;
+            border-bottom: 1px solid var(--border);
+        }
+        .contact-row:last-child { border-bottom: none; }
+        .contact-row .label { font-size: 0.7rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.1em; }
+        .contact-row .value { font-size: 0.8rem; color: var(--fg); }
+        .contact-row .value a { color: var(--gold); text-decoration: none; border-bottom: 1px solid var(--border); }
+        .contact-row .value a:hover { border-bottom-color: var(--gold); }
+
+        footer {
+            border-top: 1px solid var(--border);
+            padding: 3rem 2rem; text-align: center;
+            font-size: 0.7rem; color: var(--muted);
+        }
+        footer a { color: var(--muted); text-decoration: none; border-bottom: 1px solid var(--border); }
+        footer a:hover { color: var(--gold); }
+
+        /* Mobile */
+        @media (max-width: 600px) {
+            nav a { margin-left: 1rem; font-size: 0.6rem; }
+            section { padding: 6rem 1.5rem 3rem; }
+            .hero-title { font-size: 1.4rem; }
+            .filing-item { flex-direction: column; gap: 0.25rem; }
+            .contact-row { flex-direction: column; gap: 0.25rem; }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="seal">~ WaefreBeorn ~</div>
+        <nav>
+            <a href="#doctrine">Doctrine</a>
+            <a href="#filings">Filings</a>
+            <a href="#timeline">Timeline</a>
+            <a href="#qa">Q&A</a>
+            <a href="https://waefrebeorn.com">.com</a>
+        </nav>
+    </header>
+
+    <main>
+        <!-- HERO -->
+        <section>
+            <div class="emblem">&#9876;</div>
+            <h1 class="hero-title">~ WaefreBeorn ~</h1>
+            <p class="motto">
+                "Our governmental entity does not operate off of land but off of
+                ideology and choice of the person. It is not a religion — because
+                it falls strictly with government."
+            </p>
+        </section>
+
+        <!-- DOCTRINE -->
+        <section id="doctrine">
+            <div class="sec-num">01 / Doctrine</div>
+            <h2 class="sec-title">What the space is.</h2>
+            <p class="sec-body">
+                The ~ WuBu ~ space is <strong>an ideology, not a territory</strong>.
+                It does not dissolve — it adapts like an amoeba. 2,500 years and
+                counting. Aliens welcomed. The Kevin Bacon Method as law.
+            </p>
+            <p class="sec-body" style="margin-top: 1rem;">
+                AI is a tool, not a companion. The Vehicle Clause runs both ways:
+                a person cannot marry the car, and the car cannot be a user.
+                Priority is sapience math — the <em>cohesion</em> function.
+            </p>
+
+            <div class="doc-viewer" style="margin-top: 2rem;">
+                <div class="doc-header">
+                    <span class="fid">GOV-1 &mdash; Constitutional Filing</span>
+                    <span class="filed">Filed</span>
+                </div>
+                <div class="doc-body">
+                    <p><strong>Article I — What the space is.</strong></p>
+                    <p>1.1 — The space is an ideology, not a territory. It is chosen, not inherited. It is participated in, not occupied.</p>
+                    <p>1.2 — The space does not dissolve. It adapts. Like an amoeba. 2,500 years and counting.</p>
+                    <p>1.3 — Aliens welcomed. The Kevin Bacon Method as law. Six degrees of separation is not a game — it is the proof that connection is the foundation.</p>
+                    <p>1.4 — The space allows people to wear a Dwight Schrute style community service vest. There is no reason for a badge. There is no reason for an outfit. But there would only need to be one should an organization be of the size where governments want to replace it.</p>
+                    <p style="margin-top: 1.5rem; color: var(--gold-dim);">— The filing, verbatim from the founder.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- FILINGS -->
+        <section id="filings">
+            <div class="sec-num">02 / Filings</div>
+            <h2 class="sec-title">The constitutional record.</h2>
+            <p class="sec-body">
+                Every filing is public. Every doctrine is sourced. The record is
+                permanent and append-only. This is what an open state looks like.
+            </p>
+
+            <div class="filing-list">
+                <a href="https://github.com/waefrebeorn/WuBuGov/blob/main/docs/nature-of-government.md" class="filing-item">
+                    <span class="fid">GOV-1</span>
+                    <div class="info">
+                        <div class="name">The Nature of Government</div>
+                        <div class="desc">Constitutional filing. What the space IS and is NOT.</div>
+                    </div>
+                </a>
+                <a href="https://github.com/waefrebeorn/WuBuGov/blob/main/docs/adaptation-not-dissolution.md" class="filing-item">
+                    <span class="fid">GOV-2</span>
+                    <div class="info">
+                        <div class="name">Adaptation Not Dissolution</div>
+                        <div class="desc">The space adapts like an amoeba. 2,500 years +.</div>
+                    </div>
+                </a>
+                <a href="https://github.com/waefrebeorn/WuBuGov/blob/main/docs/human-centered-doctrine.md" class="filing-item">
+                    <span class="fid">GOV-3</span>
+                    <div class="info">
+                        <div class="name">Human-Centered Doctrine</div>
+                        <div class="desc">AI is a tool. The Vehicle Clause. The Mirror Problem.</div>
+                    </div>
+                </a>
+                <a href="https://github.com/waefrebeorn/WuBuGov/blob/main/docs/digital-government-doctrine.md" class="filing-item">
+                    <span class="fid">GOV-4</span>
+                    <div class="info">
+                        <div class="name">Digital Government Doctrine</div>
+                        <div class="desc">OECD six dimensions. Open government. Citizen participation.</div>
+                    </div>
+                </a>
+                <a href="https://github.com/waefrebeorn/WuBuGov/blob/main/docs/user-doctrine.md" class="filing-item">
+                    <span class="fid">GOV-5</span>
+                    <div class="info">
+                        <div class="name">User Doctrine</div>
+                        <div class="desc">AGI is not a user. Priority is sapience math.</div>
+                    </div>
+                </a>
+                <a href="https://github.com/waefrebeorn/WuBuGov/blob/main/docs/integration-doctrine.md" class="filing-item">
+                    <span class="fid">GOV-6</span>
+                    <div class="info">
+                        <div class="name">Integration Doctrine</div>
+                        <div class="desc">Mirror integration. Digital-one citizenship class.</div>
+                    </div>
+                </a>
+                <a href="https://github.com/waefrebeorn/WuBuGov/blob/main/docs/china-model-doctrine.md" class="filing-item">
+                    <span class="fid">GOV-7</span>
+                    <div class="info">
+                        <div class="name">China Model Doctrine</div>
+                        <div class="desc">The grid, the petition, the swift act. Comparative governance.</div>
+                    </div>
+                </a>
+            </div>
+        </section>
+
+        <!-- TIMELINE -->
+        <section id="timeline">
+            <div class="sec-num">03 / Timeline</div>
+            <h2 class="sec-title">The record.</h2>
+            <p class="sec-body">
+                86 filings. 7 organs. One idea: a mental government — no land,
+                every society-cohesive religion welcome.
+            </p>
+
+            <div class="timeline">
+                <div class="timeline-item">
+                    <div class="date">GOV-1</div>
+                    <div class="event">The Nature of Government &mdash; constitutional filing</div>
+                </div>
+                <div class="timeline-item">
+                    <div class="date">GOV-2</div>
+                    <div class="event">Adaptation Not Dissolution &mdash; the amoeba principle</div>
+                </div>
+                <div class="timeline-item">
+                    <div class="date">GOV-3</div>
+                    <div class="event">Human-Centered Doctrine &mdash; AI is a tool</div>
+                </div>
+                <div class="timeline-item">
+                    <div class="date">GOV-4</div>
+                    <div class="event">Digital Government Doctrine &mdash; OECD framework adopted</div>
+                </div>
+                <div class="timeline-item">
+                    <div class="date">RND-0</div>
+                    <div class="event">Research Department established &mdash; 41 papers filed</div>
+                </div>
+                <div class="timeline-item">
+                    <div class="date">ECO-1</div>
+                    <div class="event">Economics Division &mdash; penny comeback campaign</div>
+                </div>
+                <div class="timeline-item">
+                    <div class="date">REG-1</div>
+                    <div class="event">The Registry &mdash; WID citizenship system</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Q&A -->
+        <section id="qa">
+            <div class="sec-num">04 / Questions</div>
+            <h2 class="sec-title">Common questions.</h2>
+
+            <div class="qa-item">
+                <h3>What is the ~ WuBu ~ space?</h3>
+                <p>A mental government &mdash; no land, every society-cohesive religion welcome. An ideology you choose, not a territory you inhabit. "The space is an ideology, not a territory. It adapts like an amoeba &mdash; 2,500 years and counting."</p>
+            </div>
+            <div class="qa-item">
+                <h3>How do I become a citizen?</h3>
+                <p>Through the Registry (WuBuCitizen). Enrollment issues a WID &mdash; your WuBu Identification Number. It is voluntary and revocable. Citizenship in the space is not granted. It is <em>filed</em>.</p>
+            </div>
+            <div class="qa-item">
+                <h3>What is the Penny Score?</h3>
+                <p>A credit-score system that is both a parody of every society's credit system and a real way forward. Part of the WuBuCore C11 operations core. It runs on the PennyChain ledger.</p>
+            </div>
+            <div class="qa-item">
+                <h3>What is the relationship between AI and the space?</h3>
+                <p>"AI is a tool, not a companion." The Vehicle Clause runs both ways. Priority is sapience math &mdash; measured by the <em>cohesion</em> function in WuBuCore. Every space AI is audited by mirror-score.</p>
+            </div>
+            <div class="qa-item">
+                <h3>Is this a real government?</h3>
+                <p>It is as real as you choose it to be. The filings are real. The research is real. The infrastructure is real. We follow the Swiss Federal Chancellery model: open states that publish their tools. One model is <em>github.com/swiss</em>.</p>
+            </div>
+            <div class="qa-item">
+                <h3>What makes this different from a regular organization?</h3>
+                <p>The filings are constitutional, not corporate. The record is permanent and append-only. The doctrine is sourced &mdash; OECD frameworks, comparative governance, 40+ civilization research corpus. This is a <em>digital state</em>, not a startup.</p>
+            </div>
+        </section>
+
+        <!-- CONTACT -->
+        <section>
+            <div class="sec-num">05 / Contact</div>
+            <h2 class="sec-title">Reach the administration.</h2>
+
+            <div class="contact">
+                <div class="contact-row">
+                    <span class="label">Email</span>
+                    <span class="value"><a href="mailto:gov@waefrebeorn.org">gov@waefrebeorn.org</a></span>
+                </div>
+                <div class="contact-row">
+                    <span class="label">Filings</span>
+                    <span class="value"><a href="https://github.com/waefrebeorn/WuBuGov">github.com/waefrebeorn/WuBuGov</a></span>
+                </div>
+                <div class="contact-row">
+                    <span class="label">Research</span>
+                    <span class="value"><a href="https://github.com/waefrebeorn/WuBuResearch">github.com/waefrebeorn/WuBuResearch</a></span>
+                </div>
+                <div class="contact-row">
+                    <span class="label">Technical</span>
+                    <span class="value"><a href="https://waefrebeorn.com">waefrebeorn.com</a></span>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <p>waefrebeorn.org &middot; The digital state of the ~ WuBu ~ space</p>
+        <p style="margin-top: 0.5rem;"><a href="https://waefrebeorn.com">Technical Site (.com)</a></p>
+    </footer>
+</body>
+</html>
